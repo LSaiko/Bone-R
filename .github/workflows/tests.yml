@@ -28,7 +28,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-test.txt
       - run: pip install -r requirements-test.txt
-      - run: pytest --cov=evaluate --cov=inference --cov-report=term-missing --cov-fail-under=25 -q
+      - run: pytest --cov=evaluate --cov=inference --cov-report=term-missing --cov-fail-under=40 -q
 
   api-smoke:
     runs-on: ubuntu-latest
