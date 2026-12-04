@@ -1,5 +1,6 @@
 # Bone-R — Bone Fracture Detection (multi-dataset → YOLOv8)
 
+[![Tests](https://github.com/lsaiko/Bone-R/actions/workflows/tests.yml/badge.svg)](https://github.com/lsaiko/Bone-R/actions/workflows/tests.yml)
 [![Site Data Validation](https://github.com/lsaiko/Bone-R/actions/workflows/site-data.yml/badge.svg)](https://github.com/lsaiko/Bone-R/actions/workflows/site-data.yml)
 
 End-to-end pipeline to detect and localize bone fractures on X-rays. The shipped
@@ -283,3 +284,11 @@ For production, train a dedicated multi-class detection or grading head.
 
 Datasets are **not** redistributed in this repo (git-ignored); only code, the
 `docs/` site, and a single attributed sample image are committed.
+
+## Development
+
+Unit tests need only numpy, Pillow, pytest and pytest-cov (no torch or weights):
+
+```bash
+pip install -r requirements-test.txt && pytest -q
+```
