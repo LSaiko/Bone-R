@@ -140,6 +140,33 @@ Before training, all images pass through a unified harmonization pipeline:
 
 ---
 
+### v5 Per-Source Sensitivity (image-level, test split)
+Source: JOURNAL.md, Entry 008 (v5 results). Overall image-level test (n=906): sensitivity 0.878, specificity 0.986, PPV 0.981.
+
+| Source | n (test) | Positives | Sensitivity |
+|--------|---|---|---|
+| Hip (proximal femur) | 125 | 43 | **0.674** |
+| Humerus (shoulder) | 138 | 138 | 0.993 |
+| Wrist (GRAZPEDWRI) | 238 | 159 | 0.925 |
+| FracAtlas-native | 405 | 70 | 0.671 |
+
+Hip is now evaluable (v4 had 2 hip test cases). Hip sensitivity of 0.674 is measured on 43 positives, so the estimate is uncertain. Confidence interval: TODO.
+
+### External Validation (out-of-distribution)
+Source: JOURNAL.md, Entry 009 (and Pass 4 in the changelog below).
+
+| Test | Sensitivity |
+|------|---|
+| In-distribution (v5, FracAtlas-native) | 0.671 |
+| **External (pkdarabi, never used for detector training)** | **0.300** |
+
+- The drop is about 2.2x. The model catches roughly 30% of fractures on the unseen source.
+- Train/serve CLAHE mismatch is not the cause: raw (serve-path) 0.287 vs harmonized 0.300 (JOURNAL.md, Entry 009).
+- Caveats from the journal: pkdarabi images are type-classification crops, so framing differs from full radiographs, and they include hard subtypes (hairline/avulsion). Part of the drop may be image-style shift rather than fracture appearance.
+- pkdarabi is a single external source. Its hospital, country and scanner provenance: TODO. Multi-source external cohorts are not yet evaluated.
+- In-set metrics (overall sensitivity 0.878) overstate out-of-distribution performance. The model is an in-domain demo and is not deployable.
+- `scripts/external_val.py` is the reusable harness. Its data path (`pkdarabi_raw`) was not present in the working copy when this section was written, so this section cites the journal figures and does not re-run the script.
+
 ## Limitations & Biases
 
 ### Data-Driven Limitations
@@ -150,7 +177,8 @@ Before training, all images pass through a unified harmonization pipeline:
 
 3. **Hip and shoulder remain blind spots:**
    - **Hip:** 1 fractured test case in v1 (0 correct), 0 in v3 → unevaluable. FracAtlas has only 63 hip fractured examples (vs 438 hand); insufficient training signal.
-   - **Shoulder:** 0 fractured test cases in v1 and v3 → cannot assess performance; only 63 fractured examples in training.
+   - **Hip, v5 (current):** the blind spot is now measured. Hip sensitivity is 0.674 on n=125 test images with 43 positives (JOURNAL.md, Entry 008). This is about the same as FracAtlas-native (0.671). Hip is still the weakest region with the largest uncertainty, and more hip volume (392 images in v5) remains the lever.
+   - **Shoulder:** 0 fractured test cases in v1 and v3 → cannot assess performance; only 63 fractured examples in training. (v4+ shoulder/humerus result: sensitivity 0.993 on 138 positives, JOURNAL.md Entry 008.)
    - **Verdict:** These regions **need targeted data acquisition** (Roboflow HUMERUS for shoulder, Proximal Femur Fracture for hip), not more wrist images.
 
 4. **Oblique views undersampled:** Only 45/418 oblique-view images in FracAtlas are fractured (10.77% fracture rate). Test set has only 3 fractured oblique cases. Model will struggle on challenging oblique-angle fractures.
@@ -168,7 +196,7 @@ Before training, all images pass through a unified harmonization pipeline:
 
 ### Deployment & Generalization Risks
 
-8. **No external validation:** Metrics are on held-out test splits from the same datasets used for training. No independent cohort from a different hospital/country/scanner was evaluated. Real-world performance is unknown.
+8. **Limited external validation:** Headline metrics are on held-out test splits from the same datasets used for training. One out-of-distribution source (pkdarabi) was evaluated: sensitivity 0.300 vs 0.671 in-distribution (JOURNAL.md, Entry 009). That is a single source, and no multi-hospital, multi-country or multi-scanner cohort has been evaluated. Real-world performance is unknown.
 
 9. **Scanner modality bias:** FracAtlas and GRAZPEDWRI are conventional 2-D X-rays (plain radiographs). Performance on digital radiography (DR), computed radiography (CR), or other modalities is untested.
 
@@ -225,7 +253,7 @@ GRAZPEDWRI-DX is **pediatric-skewed.** Fracture morphology, bone density, and li
    - **pkdarabi Bone Break Classification** (Kaggle, 10 classes, image-level only) — useful for classification head but not detection
    - **AO/OTA-coded radiographs** — ideal but **NOT publicly available**; requires clinical data-sharing agreement
 
-6. **Hip fracture gap remains open.** FracAtlas hip subset (<200 boxes) + Roboflow Proximal Femur Fracture (~640 masks) + copy-paste augmentation can partially close it, but clinical-grade hip detection (1000+ expert-annotated examples) requires institutional partnership.
+6. **Hip fracture gap partially addressed in v5 (hip sensitivity 0.674, JOURNAL.md Entry 008); depth remains limited.** FracAtlas hip subset (<200 boxes) + Roboflow Proximal Femur Fracture (~640 masks) + copy-paste augmentation can partially close it, but clinical-grade hip detection (1000+ expert-annotated examples) requires institutional partnership.
 
 ### Evaluation Discipline
 
@@ -308,3 +336,7 @@ This model outputs **probabilistic best-guess estimates**, not medical diagnoses
   an in-domain demo only — NOT deployable. Closing the gap requires multi-source
   training + a standing held-out external test.
 - Ruled out: train/serve CLAHE mismatch is negligible (raw 0.287 vs CLAHE 0.300).
+
+### Pass 5 — 2026-12-06 (docs only)
+- Added the v5 per-source hip result (0.674, JOURNAL.md Entry 008) and the external-validation section (pkdarabi 0.300 vs 0.671, JOURNAL.md Entry 009) to Performance and Limitations. Figures are quoted from JOURNAL.md; no new metrics were computed.
+- Updated the stale "no external validation" and "hip gap remains open" statements to match Passes 3 and 4.

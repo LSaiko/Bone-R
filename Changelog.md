@@ -5,6 +5,9 @@ Newest first; dates from git history. Model-level detail: `JOURNAL.md`, `MODEL_C
 ## Unreleased (branch `docs/claude-docs-and-model-cards`)
 - Docs: add `CLAUDE.md`, `overview_architecture.md`, this changelog.
 
+## 2026-12-06
+- Docs: MODEL_CARD.md adds the v5 per-source hip result (sensitivity 0.674, JOURNAL.md Entry 008) and the external-validation section (pkdarabi sensitivity 0.300 vs 0.671 in-distribution, JOURNAL.md Entry 009). Stale "no external validation" and "hip gap open" statements updated. No new metrics computed; `scripts/external_val.py` not re-run (data not local).
+
 ## 2026-12-04
 - CI: pytest with light deps and coverage gate; tests for `evaluate.py` and `inference.py` helpers; gate raised to 60.
 
